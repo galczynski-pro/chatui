@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Lab | Code & Prompt Engineer</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/fontawesome-free/css/all.min.css">
+  <link rel="icon" href="/img/Favicon.png">
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <a href="/" class="nav-brand"><i class="fas fa-code"></i> Code & Prompt Engineer</a>
+      <ul class="nav-menu">
+        <li><a href="/" class="nav-link">Project Intelligence</a></li>
+        <li><a href="/workspace.html" class="nav-link">Code Workspace</a></li>
+        <li><a href="/prompts.html" class="nav-link active">Prompt Lab</a></li>
+        <li><a href="/chat.html" class="nav-link">Smart Chat</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="mt-3"><i class="fas fa-flask text-accent"></i> Prompt Engineering Lab</h1>
+    <p class="text-secondary mb-4">Build, test, and optimize prompts for LLMs</p>
+
+    <div class="grid grid-3 mb-4">
+      <section class="card" style="grid-column: span 2;">
+        <div class="card-header">
+          <i class="fas fa-edit"></i> Prompt Builder
+          <button class="btn btn-sm" id="loadTemplateBtn"><i class="fas fa-folder-open"></i> Templates</button>
+        </div>
+        <div class="card-body">
+          <textarea id="promptInput" class="code-editor" style="min-height: 300px;" placeholder="Enter your prompt here...
+
+Use variables like {{variable}} for dynamic content.
+
+Example:
+Refactor this {{language}} code to improve readability:
+{{code}}"></textarea>
+
+          <div class="mt-3 flex" style="gap: 0.5rem;">
+            <button class="btn btn-primary" id="testPromptBtn"><i class="fas fa-play"></i> Test</button>
+            <button class="btn" id="optimizeBtn"><i class="fas fa-magic"></i> Optimize</button>
+            <button class="btn" id="savePromptBtn"><i class="fas fa-save"></i> Save</button>
+            <button class="btn" id="exportPromptBtn"><i class="fas fa-download"></i> Export</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><i class="fas fa-cog"></i> Variables</div>
+        <div class="card-body">
+          <div id="variablesContainer">
+            <p class="text-muted">Variables will appear here...</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card mb-4">
+      <div class="card-header">
+        <i class="fas fa-terminal"></i> Output
+        <div>
+          <span id="tokenCount" class="text-muted">0 tokens</span>
+          <button class="btn btn-sm" id="copyOutputBtn"><i class="fas fa-copy"></i></button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="promptOutput"><p class="text-muted">Output will appear here...</p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><i class="fas fa-book"></i> Prompt Templates</div>
+      <div class="card-body">
+        <div id="templatesList" class="grid grid-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { PromptBuilder } from '/js/modules/PromptBuilder.js';
+    import { GeminiAPI } from '/js/core/GeminiAPI.js';
+    import { FileHandler } from '/js/utils/FileHandler.js';
+
+    const builder = new PromptBuilder();
+    const api = new GeminiAPI();
+
+    const promptInput = document.getElementById('promptInput');
+    const promptOutput = document.getElementById('promptOutput');
+    const tokenCount = document.getElementById('tokenCount');
+    const variablesContainer = document.getElementById('variablesContainer');
+
+    await builder.loadTemplates();
+    displayTemplates();
+
+    promptInput.addEventListener('input', () => {
+      const tokens = api.estimateTokens(promptInput.value);
+      tokenCount.textContent = `${tokens} tokens`;
+      extractVariables();
+    });
+
+    function extractVariables() {
+      const matches = promptInput.value.match(/\{\{(\w+)\}\}/g);
+      if (!matches) {
+        variablesContainer.innerHTML = '<p class="text-muted">No variables found</p>';
+        return;
+      }
+
+      const vars = [...new Set(matches.map(m => m.slice(2, -2)))];
+      variablesContainer.innerHTML = vars.map(v => `
+        <div class="form-group">
+          <label>${v}</label>
+          <input type="text" class="form-control" data-var="${v}" placeholder="Enter ${v}">
+        </div>
+      `).join('');
+    }
+
+    function displayTemplates() {
+      const templatesList = document.getElementById('templatesList');
+      templatesList.innerHTML = builder.templates.map(t => `
+        <div class="card" style="cursor: pointer;" onclick="loadTemplate('${t.id}')">
+          <div class="card-body">
+            <h4>${t.name}</h4>
+            <p class="text-muted" style="font-size: 0.85rem;">${t.description || t.category}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.loadTemplate = (id) => {
+      const template = builder.templates.find(t => t.id === id);
+      if (template) {
+        promptInput.value = template.template;
+        extractVariables();
+      }
+    };
+
+    document.getElementById('testPromptBtn').addEventListener('click', async () => {
+      let prompt = promptInput.value;
+
+      const varInputs = document.querySelectorAll('[data-var]');
+      varInputs.forEach(input => {
+        const varName = input.dataset.var;
+        const value = input.value || `[${varName}]`;
+        prompt = prompt.replace(new RegExp(`\\{\\{${varName}\\}\\}`, 'g'), value);
+      });
+
+      promptOutput.innerHTML = '<div class="spinner"></div><p>Testing prompt...</p>';
+
+      try {
+        const result = await api.send(prompt);
+        promptOutput.innerHTML = `<pre>${result}</pre>`;
+      } catch (error) {
+        promptOutput.innerHTML = `<p class="text-error">Error: ${error.message}</p>`;
+      }
+    });
+
+    document.getElementById('optimizeBtn').addEventListener('click', async () => {
+      const optimized = await builder.optimizePrompt(promptInput.value);
+      promptInput.value = optimized;
+    });
+
+    document.getElementById('savePromptBtn').addEventListener('click', async () => {
+      const name = prompt('Prompt name:');
+      if (name) {
+        await builder.saveTemplate({
+          name,
+          template: promptInput.value,
+          category: 'Custom'
+        });
+        alert('Prompt saved!');
+      }
+    });
+
+    document.getElementById('exportPromptBtn').addEventListener('click', () => {
+      FileHandler.download('prompt.txt', promptInput.value);
+    });
+
+    document.getElementById('copyOutputBtn').addEventListener('click', () => {
+      FileHandler.copyToClipboard(promptOutput.textContent);
+    });
+  </script>
+</body>
+</html>
