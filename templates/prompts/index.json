@@ -1,0 +1,82 @@
+[
+  {
+    "id": "code-review",
+    "name": "Code Review",
+    "category": "Code",
+    "description": "Comprehensive code review with quality assessment",
+    "template": "Review this {{language}} code and provide:\n1. Code quality assessment\n2. Potential bugs\n3. Performance issues\n4. Security concerns\n5. Improvement suggestions\n\nCode:\n```{{language}}\n{{code}}\n```",
+    "variables": ["language", "code"]
+  },
+  {
+    "id": "refactor",
+    "name": "Refactor Code",
+    "category": "Code",
+    "description": "Refactor code for better quality and maintainability",
+    "template": "Refactor this {{language}} code to improve:\n- Readability\n- Performance\n- Maintainability\n\nOriginal Code:\n```{{language}}\n{{code}}\n```\n\nProvide the refactored code with explanations.",
+    "variables": ["language", "code"]
+  },
+  {
+    "id": "unit-tests",
+    "name": "Generate Unit Tests",
+    "category": "Testing",
+    "description": "Generate comprehensive unit tests",
+    "template": "Generate comprehensive unit tests for this {{language}} code using {{testFramework}}.\n\nCode:\n```{{language}}\n{{code}}\n```\n\nInclude:\n- Happy path tests\n- Edge cases\n- Error handling",
+    "variables": ["language", "code", "testFramework"]
+  },
+  {
+    "id": "explain-code",
+    "name": "Explain Code",
+    "category": "Documentation",
+    "description": "Detailed code explanation",
+    "template": "Explain this {{language}} code in detail:\n\n```{{language}}\n{{code}}\n```\n\nInclude:\n1. What it does\n2. How it works\n3. Key concepts used\n4. Potential use cases",
+    "variables": ["language", "code"]
+  },
+  {
+    "id": "optimize",
+    "name": "Optimize Code",
+    "category": "Performance",
+    "description": "Optimize code for performance",
+    "template": "Optimize this {{language}} code for {{optimization}}.\n\nCurrent Code:\n```{{language}}\n{{code}}\n```\n\nProvide optimized version with benchmarks if applicable.",
+    "variables": ["language", "code", "optimization"]
+  },
+  {
+    "id": "convert-language",
+    "name": "Convert Language",
+    "category": "Conversion",
+    "description": "Convert code from one language to another",
+    "template": "Convert this {{sourceLanguage}} code to {{targetLanguage}}:\n\n```{{sourceLanguage}}\n{{code}}\n```\n\nMaintain the same functionality and add appropriate comments.",
+    "variables": ["sourceLanguage", "targetLanguage", "code"]
+  },
+  {
+    "id": "architecture",
+    "name": "Architecture Design",
+    "category": "Design",
+    "description": "Design system architecture",
+    "template": "Design a {{architectureType}} architecture for:\n\n**Requirements:**\n{{requirements}}\n\n**Constraints:**\n{{constraints}}\n\nProvide:\n1. Architecture diagram (Mermaid)\n2. Component descriptions\n3. Data flow\n4. Technology recommendations",
+    "variables": ["architectureType", "requirements", "constraints"]
+  },
+  {
+    "id": "api-design",
+    "name": "API Design",
+    "category": "Design",
+    "description": "Design RESTful API",
+    "template": "Design a RESTful API for:\n\n**Purpose:** {{purpose}}\n**Resources:** {{resources}}\n\nProvide:\n1. Endpoint definitions\n2. Request/Response schemas\n3. Authentication strategy\n4. Error handling",
+    "variables": ["purpose", "resources"]
+  },
+  {
+    "id": "security-audit",
+    "name": "Security Audit",
+    "category": "Security",
+    "description": "Security vulnerability assessment",
+    "template": "Perform a security audit of this {{language}} code:\n\n```{{language}}\n{{code}}\n```\n\nCheck for:\n1. SQL Injection\n2. XSS vulnerabilities\n3. Authentication issues\n4. Data exposure\n5. Input validation",
+    "variables": ["language", "code"]
+  },
+  {
+    "id": "documentation",
+    "name": "Generate Documentation",
+    "category": "Documentation",
+    "description": "Generate code documentation",
+    "template": "Generate comprehensive documentation for this {{language}} code:\n\n```{{language}}\n{{code}}\n```\n\nInclude:\n- Function/class descriptions\n- Parameter documentation\n- Return value documentation\n- Usage examples\n- Edge cases",
+    "variables": ["language", "code"]
+  }
+]

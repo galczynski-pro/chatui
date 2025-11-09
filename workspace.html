@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Workspace | Code & Prompt Engineer</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/fontawesome-free/css/all.min.css">
+  <link rel="icon" href="/img/Favicon.png">
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <a href="/" class="nav-brand"><i class="fas fa-code"></i> Code & Prompt Engineer</a>
+      <ul class="nav-menu">
+        <li><a href="/" class="nav-link">Project Intelligence</a></li>
+        <li><a href="/workspace.html" class="nav-link active">Code Workspace</a></li>
+        <li><a href="/prompts.html" class="nav-link">Prompt Lab</a></li>
+        <li><a href="/chat.html" class="nav-link">Smart Chat</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container-fluid">
+    <div class="grid" style="grid-template-columns: 300px 1fr 400px; gap: 1rem; height: calc(100vh - 100px);">
+      <!-- Sidebar -->
+      <aside class="card">
+        <div class="card-header"><i class="fas fa-tools"></i> Tools</div>
+        <div class="card-body" style="overflow-y: auto;">
+          <div class="form-group">
+            <label>Language</label>
+            <select id="language" class="form-control">
+              <option>JavaScript</option>
+              <option>Python</option>
+              <option>Java</option>
+              <option>C++</option>
+              <option>Go</option>
+              <option>Rust</option>
+              <option>PHP</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Operation</label>
+            <select id="operation" class="form-control">
+              <option value="generate">Generate Code</option>
+              <option value="refactor">Refactor</option>
+              <option value="explain">Explain</option>
+              <option value="optimize">Optimize</option>
+              <option value="tests">Unit Tests</option>
+              <option value="docs">Documentation</option>
+              <option value="convert">Convert Language</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary w-100 mb-2" id="executeBtn">
+            <i class="fas fa-play"></i> Execute
+          </button>
+
+          <button class="btn w-100 mb-2" id="uploadCodeBtn">
+            <i class="fas fa-upload"></i> Upload File
+          </button>
+
+          <button class="btn w-100" id="clearBtn">
+            <i class="fas fa-eraser"></i> Clear
+          </button>
+        </div>
+      </aside>
+
+      <!-- Code Editor -->
+      <section class="card">
+        <div class="card-header">
+          <i class="fas fa-code"></i> Input Code
+          <button class="btn btn-sm" id="copyInputBtn"><i class="fas fa-copy"></i></button>
+        </div>
+        <div class="card-body p-0">
+          <textarea id="codeInput" class="code-editor" style="width: 100%; height: 100%; border: none; font-size: 14px;" placeholder="Enter your code here or describe what you want to build..."></textarea>
+        </div>
+      </section>
+
+      <!-- Output -->
+      <section class="card">
+        <div class="card-header">
+          <i class="fas fa-terminal"></i> Output
+          <div>
+            <button class="btn btn-sm" id="copyOutputBtn"><i class="fas fa-copy"></i></button>
+            <button class="btn btn-sm" id="downloadBtn"><i class="fas fa-download"></i></button>
+          </div>
+        </div>
+        <div class="card-body" style="overflow-y: auto;">
+          <div id="output" class="code-content"><p class="text-muted">Output will appear here...</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <input type="file" id="fileInput" accept=".js,.py,.java,.cpp,.go,.rs,.php,.rb,.html,.css" style="display: none;">
+
+  <script type="module">
+    import { GeminiAPI } from '/js/core/GeminiAPI.js';
+    import { CodeRefactor } from '/js/modules/CodeRefactor.js';
+    import { FileHandler } from '/js/utils/FileHandler.js';
+    import { SyntaxHighlight } from '/js/utils/SyntaxHighlight.js';
+
+    const api = new GeminiAPI();
+    const refactor = new CodeRefactor();
+    const codeInput = document.getElementById('codeInput');
+    const output = document.getElementById('output');
+
+    document.getElementById('executeBtn').addEventListener('click', async () => {
+      const code = codeInput.value.trim();
+      if (!code) return alert('Please enter code or description');
+
+      const language = document.getElementById('language').value.toLowerCase();
+      const operation = document.getElementById('operation').value;
+
+      output.innerHTML = '<div class="spinner"></div><p>Processing...</p>';
+
+      try {
+        let result;
+
+        switch(operation) {
+          case 'generate':
+            result = await api.send(`Generate ${language} code for: ${code}`);
+            break;
+          case 'refactor':
+            const refactored = await refactor.refactor(code, language);
+            result = refactored.refactored;
+            break;
+          case 'explain':
+            result = await api.send(`Explain this ${language} code:\n\`\`\`\n${code}\n\`\`\``);
+            break;
+          case 'optimize':
+            result = await api.send(`Optimize this ${language} code for performance:\n\`\`\`\n${code}\n\`\`\``);
+            break;
+          case 'tests':
+            result = await api.send(`Generate unit tests for this ${language} code:\n\`\`\`\n${code}\n\`\`\``);
+            break;
+          case 'docs':
+            result = await api.send(`Generate documentation for:\n\`\`\`${language}\n${code}\n\`\`\``);
+            break;
+        }
+
+        output.innerHTML = `<pre><code>${SyntaxHighlight.highlight(result, language)}</code></pre>`;
+      } catch (error) {
+        output.innerHTML = `<p class="text-error">Error: ${error.message}</p>`;
+      }
+    });
+
+    document.getElementById('uploadCodeBtn').addEventListener('click', () => {
+      document.getElementById('fileInput').click();
+    });
+
+    document.getElementById('fileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const content = await FileHandler.readAsText(file);
+        codeInput.value = content;
+      }
+    });
+
+    document.getElementById('copyInputBtn').addEventListener('click', () => {
+      FileHandler.copyToClipboard(codeInput.value);
+    });
+
+    document.getElementById('copyOutputBtn').addEventListener('click', () => {
+      FileHandler.copyToClipboard(output.textContent);
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const lang = document.getElementById('language').value.toLowerCase();
+      const ext = SyntaxHighlight.getExtension(lang);
+      FileHandler.download(`output.${ext}`, output.textContent);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (confirm('Clear all?')) {
+        codeInput.value = '';
+        output.innerHTML = '<p class="text-muted">Output will appear here...</p>';
+      }
+    });
+  </script>
+</body>
+</html>

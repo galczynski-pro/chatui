@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Chat | Code & Prompt Engineer</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/fontawesome-free/css/all.min.css">
+  <link rel="icon" href="/img/Favicon.png">
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <a href="/" class="nav-brand"><i class="fas fa-code"></i> Code & Prompt Engineer</a>
+      <ul class="nav-menu">
+        <li><a href="/" class="nav-link">Project Intelligence</a></li>
+        <li><a href="/workspace.html" class="nav-link">Code Workspace</a></li>
+        <li><a href="/prompts.html" class="nav-link">Prompt Lab</a></li>
+        <li><a href="/chat.html" class="nav-link active">Smart Chat</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container" style="max-width: 1000px;">
+    <div class="flex-between mt-3 mb-4">
+      <div>
+        <h1><i class="fas fa-comments text-accent"></i> Smart Developer Chat</h1>
+        <p class="text-secondary">Context-aware AI assistant for developers</p>
+      </div>
+      <div class="flex" style="gap: 0.5rem;">
+        <button class="btn btn-sm" id="exportChatBtn"><i class="fas fa-download"></i> Export</button>
+        <button class="btn btn-sm btn-error" id="clearChatBtn"><i class="fas fa-trash"></i> Clear</button>
+      </div>
+    </div>
+
+    <div class="chat-container">
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-message">
+          <div class="chat-avatar">AI</div>
+          <div class="chat-bubble">
+            Hello! I'm your AI development assistant. Ask me anything about code, architecture, debugging, or best practices.
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-container">
+        <textarea id="chatInput" class="chat-input" placeholder="Ask me anything..." rows="2"></textarea>
+        <button class="btn btn-primary" id="sendBtn">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { GeminiAPI } from '/js/core/GeminiAPI.js';
+    import { Storage } from '/js/core/Storage.js';
+    import { FileHandler } from '/js/utils/FileHandler.js';
+    import { SyntaxHighlight } from '/js/utils/SyntaxHighlight.js';
+
+    const api = new GeminiAPI();
+    const storage = new Storage();
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    let conversationHistory = [];
+
+    async function sendMessage() {
+      const message = chatInput.value.trim();
+      if (!message) return;
+
+      appendMessage('user', message);
+      chatInput.value = '';
+
+      conversationHistory.push({ role: 'user', content: message });
+
+      appendMessage('assistant', '<div class="spinner"></div> Thinking...');
+
+      try {
+        const response = await api.send(message);
+
+        const lastBubble = chatMessages.lastElementChild.querySelector('.chat-bubble');
+        lastBubble.innerHTML = formatMessage(response);
+
+        conversationHistory.push({ role: 'assistant', content: response });
+
+        await storage.save('chats', {
+          message,
+          response,
+          timestamp: Date.now()
+        });
+      } catch (error) {
+        const lastBubble = chatMessages.lastElementChild.querySelector('.chat-bubble');
+        lastBubble.innerHTML = `<p class="text-error">Error: ${error.message}</p>`;
+      }
+
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function appendMessage(role, content) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `chat-message ${role}`;
+
+      messageDiv.innerHTML = `
+        <div class="chat-avatar">${role === 'user' ? 'You' : 'AI'}</div>
+        <div class="chat-bubble">${content}</div>
+      `;
+
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function formatMessage(text) {
+      const codeBlockRegex = /```(\w+)?\n([\s\S]*?)```/g;
+      return text.replace(codeBlockRegex, (match, lang, code) => {
+        const language = lang || 'plaintext';
+        const highlighted = SyntaxHighlight.highlight(code.trim(), language);
+        return `<pre><code class="language-${language}">${highlighted}</code></pre>`;
+      }).replace(/\n/g, '<br>');
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    document.getElementById('clearChatBtn').addEventListener('click', () => {
+      if (confirm('Clear chat history?')) {
+        chatMessages.innerHTML = '';
+        conversationHistory = [];
+        appendMessage('assistant', 'Chat cleared. How can I help you?');
+      }
+    });
+
+    document.getElementById('exportChatBtn').addEventListener('click', () => {
+      const chatText = conversationHistory.map(m =>
+        `${m.role.toUpperCase()}: ${m.content}`
+      ).join('\n\n---\n\n');
+
+      FileHandler.download('chat-export.txt', chatText);
+    });
+  </script>
+</body>
+</html>

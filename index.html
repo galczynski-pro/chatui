@@ -1,254 +1,371 @@
-﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Bocik | Gemini AI</title>
-    <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="img/Favicon.png" sizes="128x128">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
-  <!-- Font Awesome -->
-    <link href="css/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" />
-    <link href="css/adminlte.min.css" rel="stylesheet" type="text/css" />
-    <link href="css/Style.css" rel="stylesheet" type="text/css" />
-  <style>
-  .direct-chat-messages
-  {
-   min-height: 350px;
-    max-height: 350px;
-    overflow-y: scroll;
-    overflow-x: hidden;
-  }
-  .direct-chat-text
-{
-    white-space:pre-wrap;
-}
-.direct-chat-infos a
-{
-    font-size:1.2rem;
-}
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Intelligence Hub | Code & Prompt Engineer</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/fontawesome-free/css/all.min.css">
+  <link rel="icon" href="/img/Favicon.png">
 </head>
-<body onload="OnLoad()" class="hold-transition dark-mode layout-top-nav">
-<div class="wrapper">
-<!-- Preloader -->
-  <div class="preloader flex-column justify-content-center align-items-center">
-    <img class="animation__shake" src="img/AILogo.png" alt="AdminLTELogo" height="60" width="60">
-  </div>
-<nav class="main-header navbar navbar-expand-md navbar-dark">
-<div class="container">
-<a href="#" class="navbar-brand">
-<img src="img/neo.jpg" alt="Logo" class="brand-image img-circle elevation-2" style="opacity: .8">
-<span class="brand-text font-weight-light">Bocik</span>
-</a>
-<button class="navbar-toggler order-1" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
-<span class="navbar-toggler-icon"></span>
-</button>
-<div class="collapse navbar-collapse order-3" id="navbarCollapse">
+<body>
+  <header class="header">
+    <nav class="nav">
+      <a href="/" class="nav-brand">
+        <i class="fas fa-code"></i>
+        Code & Prompt Engineer
+      </a>
+      <ul class="nav-menu">
+        <li><a href="/" class="nav-link active">Project Intelligence</a></li>
+        <li><a href="/workspace.html" class="nav-link">Code Workspace</a></li>
+        <li><a href="/prompts.html" class="nav-link">Prompt Lab</a></li>
+        <li><a href="/chat.html" class="nav-link">Smart Chat</a></li>
+      </ul>
+    </nav>
+  </header>
 
-<ul class="navbar-nav">
-<li class="nav-item">
-<a href="index.html" class="nav-link">Czat</a>
-</li>
-<li class="nav-item">
-<a href="code.html" class="nav-link">AI Kod</a>
-</li>
-<li class="nav-item">
-<a href="text2voice.html" class="nav-link">Tekst → Głos</a>
-</li>
-</ul>
-  <ul class="navbar-nav ml-auto">
-    <li class="nav-item">
-      <a href="#" class="nav-link" id="voiceToggle"><i class="fas fa-volume-up"></i> Głos: <span id="voiceStatus">Wył.</span></a>
-    </li>
-  </ul>
-</div>
-</div>
-</nav>
-  <!-- Content Wrapper. Contains page content -->
-  <div class="content-wrapper">
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-      <div class="container">
-        <div class="row mb-2">
-          <div class="col-sm-6">
-            <h1>Bocik – Twój asystent AI</h1>
-          </div>
-          <div class="col-sm-6">
-            
+  <main class="container">
+    <div class="page-header mt-3 mb-4">
+      <h1><i class="fas fa-project-diagram text-accent"></i> Project Intelligence Hub</h1>
+      <p class="text-secondary">Upload and analyze your code projects with AI-powered insights</p>
+    </div>
+
+    <section class="card mb-4">
+      <div class="card-header">
+        <i class="fas fa-upload"></i> Upload Project Files
+      </div>
+      <div class="card-body">
+        <div class="upload-area" id="uploadArea">
+          <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--accent-primary); margin-bottom: 1rem;"></i>
+          <p>Drag & drop your project files here</p>
+          <p class="text-muted" style="font-size: 0.9rem;">or click to browse</p>
+          <input type="file" id="fileInput" multiple accept=".js,.jsx,.ts,.tsx,.py,.java,.cpp,.c,.h,.cs,.go,.rs,.php,.rb,.swift,.kt,.html,.css,.json,.md" style="display: none;">
+          <button class="btn btn-primary mt-3" id="browseBtn">
+            <i class="fas fa-folder-open"></i> Browse Files
+          </button>
+        </div>
+
+        <div id="uploadedFiles" class="mt-3" style="display: none;">
+          <h4>Uploaded Files:</h4>
+          <div id="fileList" class="file-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="analysisResults" style="display: none;">
+      <section class="grid grid-4 mb-4">
+        <div class="stat-card card">
+          <div class="stat-icon"><i class="fas fa-file-code"></i></div>
+          <div class="stat-value" id="statTotalFiles">0</div>
+          <div class="stat-label">Total Files</div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon"><i class="fas fa-code"></i></div>
+          <div class="stat-value" id="statCodeLines">0</div>
+          <div class="stat-label">Lines of Code</div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon"><i class="fas fa-function"></i></div>
+          <div class="stat-value" id="statFunctions">0</div>
+          <div class="stat-label">Functions</div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon"><i class="fas fa-hdd"></i></div>
+          <div class="stat-value" id="statTotalSize">0</div>
+          <div class="stat-label">Total Size</div>
+        </div>
+      </section>
+
+      <section class="card mb-4">
+        <div class="card-header">
+          <i class="fas fa-chart-bar"></i> Languages Used
+          <div class="flex" style="gap: 0.5rem;">
+            <button class="btn btn-sm" id="refreshAnalysis"><i class="fas fa-sync"></i> Refresh</button>
+            <button class="btn btn-sm" id="exportAnalysis"><i class="fas fa-download"></i> Export</button>
           </div>
         </div>
-      </div><!-- /.container-fluid -->
-    </section>
-     <section class="content">
-      <div class="container">
-        <div class="row">
-          <!-- left column -->
-          <div class="col-md-4">
-           <div class="card card-warning card-outline">
-              <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-cog"></i> Ustawienia</h3>
-              </div>
-               <div class="card-body">
-               <div class="alert alert-info alert-dismissible">
-                  <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-             
-                 Zapytaj Bocika o cokolwiek. Używa Google Gemini.
-                </div>
-                  <div class="form-group">
-                    <label for="selLang">Język odpowiedzi <i data-toggle="tooltip" data-placement="top" title="Główny język odpowiedzi" class="fas fa-question-circle"></i><span class="form-required">*</span></label>
-                 <select id="selLang" class="form-control">
-                    <option value="Polish" selected>Polski</option>
-                    <option value="English">English</option>
-                    <option value="Deutsch">Deutsch</option>
-                    <option value="Español">Español</option>
-                 </select>
-                     </div>
-              
-                   <div class="form-group">
-                    <label for="selStyle">Styl odpowiedzi<span class="form-required">*</span>  <i  data-toggle="tooltip" data-placement="right" title="Preferowany styl odpowiedzi" class="fas fa-question-circle"></i></label>
-               <select id="selStyle" class="form-control">
-                <option value="Neutralny" selected>Neutralny</option>
-                <option value="Zwięzły">Zwięzły</option>
-                <option value="Przyjazny">Przyjazny</option>
-                <option value="Formalny">Formalny</option>
-                    <option value="Casual">Casual</option>
-                   <option value="Witty">Witty</option>
-                   <option value="Sarcastic">Sarcastic</option>
-                   <option value="Excited">Excited</option>
-                   <option value="Bold">Bold</option>
-                   <option value="Dramatic">Dramatic</option>
-                   <option value="Factual">Factual</option>
-                   <option value="Informative">Informative</option>
-                   <option value="Factual">Factual</option>
-                   <option value="Explanatory">Explanatory</option>
-                   <option value="Masculine">Masculine</option>
-                   <option value="Feminine">Feminine</option>
-   </select>
-    <label for="exampleInputEmail1">Voice of Playback<span class="form-required">*</span>  <i  data-toggle="tooltip" data-placement="right" title="Choose the voice of playback" class="fas fa-question-circle"></i></label>
-                     <select id="selVoices" class="form-control"></select>
-                     </div>
-                  </div>
-               <div class="card-footer">
-                 <div class="alert alert-danger" id="error" style="display:none" >
-               </div>
-             <button type="submit" data-toggle="tooltip" data-placement="bottom" title="" id="export" class="btn btn-lg btn-dark" data-original-title="Export Chat"><i class="fas fa-file-download"></i></button>
-             <button type="submit" data-toggle="tooltip" data-placement="bottom" title="" id="clear" class="btn btn-lg btn-dark" data-original-title="Delete Chat"><i class="fas fa-trash-alt"></i></button>
-                </div>
-              </div>
-          </div>
+        <div class="card-body">
+          <div id="languagesChart"></div>
+        </div>
+      </section>
 
-          <div class="col-md-8">
-           
-           <div class="card card-warning card-outline direct-chat direct-chat-info">
-              <div class="card-header">
-                <h3 class="card-title" id="name"><i class="fas fa-robot"></i> Bocik</h3>
+      <section class="card mb-4">
+        <div class="card-header">
+          <i class="fas fa-brain"></i> AI-Powered Analysis
+          <div class="spinner" id="analysisSpinner" style="display: none; width: 20px; height: 20px; border-width: 2px;"></div>
+        </div>
+        <div class="card-body">
+          <div id="aiAnalysisContent" class="markdown-content">
+            <p class="text-muted">AI analysis will appear here...</p>
+          </div>
+        </div>
+      </section>
 
-                <div class="card-tools">
-                  <span title="" id="posi" class="badge bg-dark">Gemini AI</span>
-                  
-                </div>
-              </div>
-              <!-- /.card-header -->
-              <div class="card-body">
-                <!-- Conversations are loaded here -->
-                <div id="mssg" class="direct-chat-messages">
-                        <div class='direct-chat-msg'><div class='direct-chat-infos clearfix'><span class='direct-chat-name float-left'>Bocik</span><span class='direct-chat-timestamp float-right'><a href="#" vall="Cześć! Jestem Bocik. Jak mogę pomóc?" class="text-primary play"><i class="fas fa-play-circle"></i></a> </span></div><img class='direct-chat-img' src='img/neo.jpg' alt='Message User Image'><div class='direct-chat-text'>Cześć! Jestem Bocik. Jak mogę pomóc?</div> </div>
-                </div>
-                <!--/.direct-chat-messages-->
-                <span class="character-typing">
-                  <div><b class="wait">Wait,</b> <span>Typing ...</span> </div>
-                </span>
-              </div>
-              <!-- /.card-body -->
-              <div class="card-footer">
-                <form id="frm">
-                <input id="hdn_csv" type="hidden" />
-                <input id="hdn_prompt" type="hidden" />
-                <input id="hdn_usr" type="hidden" />
-                  <div class="input-group">
-                  <textarea id="txtMsg" rows="1"  name="message" required  style="overflow:hidden;resize:none" placeholder="Napisz wiadomość..." class="form-control" ></textarea>
-                   
-                    <span class="input-group-append">
-                      <button type="button" onclick="createPrompt()" id="Ask" class="btn btn-dark">Wyślij</button>
-                    </span>
-                  </div>
-                </form>
-                <div class="mt-2">
-                  <button type="button" id="MicBtn" class="btn btn-dark" title="Mów, aby wstawić tekst"><i class="fas fa-microphone"></i></button>
-                </div>
-              </div>
-              <!-- /.card-footer-->
-            </div>
-          </div>
-          </div>
-          </div>
-          </section>
-
+      <section class="flex mb-4" style="gap: 1rem; flex-wrap: wrap;">
+        <button class="btn btn-primary" id="generateDocs">
+          <i class="fas fa-file-alt"></i> Generate Documentation
+        </button>
+        <button class="btn" id="findCodeSmells">
+          <i class="fas fa-bug"></i> Find Code Smells
+        </button>
+        <button class="btn" id="generateDiagram">
+          <i class="fas fa-sitemap"></i> Architecture Diagram
+        </button>
+        <button class="btn btn-error" id="clearProject">
+          <i class="fas fa-trash"></i> Clear Project
+        </button>
+      </section>
     </div>
-   
+  </main>
 
+  <div id="toast" class="toast" style="display: none;"></div>
 
-  </div>
-   <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js" integrity="sha256-/H4YS+7aYb9kJ5OKhFYPUjSJdrtV6AeyJOtTkw6X72o=" crossorigin="anonymous"></script>
-    <script src="js/jquery.min.js" type="text/javascript"></script>
-    <script src="js/bootstrap.bundle.min.js" type="text/javascript"></script>
-    <script src="js/adminlte.min.js" type="text/javascript"></script>
-    <script src="js/speech.js" type="text/javascript"></script>
-    <script src="js/decrypt.js" type="text/javascript"></script>
-    <script src="js/APIKey.js" type="text/javascript"></script>
-   <!-- Bard AI-->
-    <script src="js/Bard.js" type="text/javascript"></script>
-    <script src="js/VoiceInput.js" type="text/javascript"></script>
-<script>
-function createPrompt()
-{
- var base = $('#txtMsg').val();
- var uMsg = base + "\nOdpowiadaj w " + $('#selLang').val() + ". Styl odpowiedzi: " + $('#selStyle').val() + ".";
-if (!$('#frm')[0].checkValidity()) {
-    $('#frm')[0].reportValidity();
-}
-else {
-    message = $("#txtMsg").val();
-    if ($.trim(message) == '') {
-        return false;
-    }
-    // $('.message-input input').val(null);
-    $('#Ask').html("<i class='fas fa-circle-notch fa-spin'></i>");
-    $('#Ask').prop('disabled', true);
-    $('#mssg').append("<div class='direct-chat-msg right'><div class='direct-chat-infos clearfix'><span class='direct-chat-name float-right'>You</span></div><img class='direct-chat-img' src='img/user1-128x128.jpg' alt='Message User Image'> <div class='direct-chat-text'>" + message + "</div></div>");
-    //scroll to question
-    $('#mssg').stop().animate({
-        scrollTop: $('#mssg')[0].scrollHeight
-    }, 800);
-    Send(uMsg);
-    $("#txtMsg").val('');
-}
-}
-$(window).on('keydown', function (e) {
-    if (e.which == 13) {
-        createPrompt();
-        return false;
-    }
-});
-//New UI controls
-$(function () {
-    $('[data-toggle="tooltip"]').tooltip();
-    // Voice toggle in navbar
-    $('#voiceToggle').on('click', function(e){
-        e.preventDefault();
-        window.voiceEnabled = !window.voiceEnabled;
-        $('#voiceStatus').text(window.voiceEnabled ? 'Wł.' : 'Wył.');
+  <script type="module">
+    import { ProjectAnalyzer } from '/js/modules/ProjectAnalyzer.js';
+    import { FileHandler } from '/js/utils/FileHandler.js';
+    import { Storage } from '/js/core/Storage.js';
+
+    const analyzer = new ProjectAnalyzer();
+    const storage = new Storage();
+    let currentProject = null;
+
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+    const uploadedFiles = document.getElementById('uploadedFiles');
+    const fileList = document.getElementById('fileList');
+    const analysisResults = document.getElementById('analysisResults');
+    const analysisSpinner = document.getElementById('analysisSpinner');
+    const aiAnalysisContent = document.getElementById('aiAnalysisContent');
+
+    browseBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', handleFiles);
+
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = 'var(--accent-primary)';
+      uploadArea.style.background = 'var(--bg-hover)';
     });
-});
-//Text area resize
-var textarea = document.getElementById("txtMsg");
-var limit = 200;
 
-textarea.oninput = function () {
-    textarea.style.height = "";
-    textarea.style.height = Math.min(textarea.scrollHeight, 300) + "px";
-};
-    </script>
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.style.borderColor = '';
+      uploadArea.style.background = '';
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = '';
+      uploadArea.style.background = '';
+      handleFiles({ target: { files: e.dataTransfer.files } });
+    });
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    async function handleFiles(e) {
+      const files = e.target.files;
+      if (!files || files.length === 0) return;
+
+      showToast(`Analyzing ${files.length} files...`, 'info');
+
+      fileList.innerHTML = Array.from(files).map(f => `
+        <div class="file-item">
+          <i class="fas fa-file-code text-accent"></i>
+          <span>${f.name}</span>
+          <span class="text-muted">${FileHandler.formatSize(f.size)}</span>
+        </div>
+      `).join('');
+
+      uploadedFiles.style.display = 'block';
+
+      try {
+        analysisSpinner.style.display = 'block';
+        currentProject = await analyzer.analyzeProject(files);
+
+        displayAnalysisResults(currentProject);
+        showToast('Analysis complete!', 'success');
+
+        await storage.save('projects', currentProject);
+      } catch (error) {
+        console.error('Analysis error:', error);
+        showToast('Analysis failed: ' + error.message, 'error');
+      } finally {
+        analysisSpinner.style.display = 'none';
+      }
+    }
+
+    function displayAnalysisResults(project) {
+      const stats = project.analysis;
+
+      document.getElementById('statTotalFiles').textContent = stats.totalFiles;
+      document.getElementById('statCodeLines').textContent = stats.codeLines.toLocaleString();
+      document.getElementById('statFunctions').textContent = stats.functions.length;
+      document.getElementById('statTotalSize').textContent = FileHandler.formatSize(stats.totalSize);
+
+      const languagesHTML = Object.entries(stats.languages)
+        .map(([lang, count]) => `
+          <div class="language-bar">
+            <span class="language-name">${lang}</span>
+            <div class="bar-container">
+              <div class="bar" style="width: ${(count / stats.totalFiles) * 100}%"></div>
+            </div>
+            <span class="language-count">${count} files</span>
+          </div>
+        `).join('');
+
+      document.getElementById('languagesChart').innerHTML = languagesHTML;
+
+      if (stats.aiAnalysis) {
+        aiAnalysisContent.innerHTML = stats.aiAnalysis.replace(/\n/g, '<br>');
+      }
+
+      analysisResults.style.display = 'block';
+    }
+
+    document.getElementById('generateDocs').addEventListener('click', async () => {
+      if (!currentProject) return;
+
+      showToast('Generating documentation...', 'info');
+      try {
+        const docs = await analyzer.generateDocumentation(currentProject);
+        FileHandler.download('PROJECT_DOCS.md', docs, 'text/markdown');
+        showToast('Documentation generated!', 'success');
+      } catch (error) {
+        showToast('Failed to generate documentation', 'error');
+      }
+    });
+
+    document.getElementById('clearProject').addEventListener('click', () => {
+      if (confirm('Clear current project?')) {
+        currentProject = null;
+        analysisResults.style.display = 'none';
+        uploadedFiles.style.display = 'none';
+        fileInput.value = '';
+        showToast('Project cleared', 'info');
+      }
+    });
+
+    document.getElementById('exportAnalysis').addEventListener('click', () => {
+      if (!currentProject) return;
+      FileHandler.exportJSON('project-analysis.json', currentProject.analysis);
+      showToast('Analysis exported!', 'success');
+    });
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast toast-${type}`;
+      toast.style.display = 'block';
+
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000);
+    }
+  </script>
+
+  <style>
+    .upload-area {
+      border: 2px dashed var(--border-primary);
+      border-radius: 8px;
+      padding: 3rem;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition-normal);
+    }
+
+    .upload-area:hover {
+      border-color: var(--accent-primary);
+      background: var(--bg-hover);
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+    }
+
+    .file-item span:nth-child(2) {
+      flex: 1;
+    }
+
+    .stat-card {
+      text-align: center;
+    }
+
+    .stat-icon {
+      font-size: 2rem;
+      color: var(--accent-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-label {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .language-bar {
+      display: grid;
+      grid-template-columns: 100px 1fr 80px;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .language-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      text-transform: capitalize;
+    }
+
+    .bar-container {
+      background: var(--bg-tertiary);
+      height: 24px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar {
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .language-count {
+      text-align: right;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: 1rem 1.5rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      z-index: 9999;
+      animation: slideIn 0.3s ease;
+    }
+
+    .toast-success { border-color: var(--success); }
+    .toast-error { border-color: var(--error); }
+    .toast-info { border-color: var(--info); }
+  </style>
 </body>
 </html>
