@@ -1,0 +1,62 @@
+{
+  "name": "Code & Prompt Engineer",
+  "short_name": "CodePrompt",
+  "description": "Professional AI-Powered Code and Prompt Engineering IDE",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#00d9ff",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/img/AILogo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/img/AILogo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "development", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Project Analysis",
+      "short_name": "Projects",
+      "description": "Analyze code projects",
+      "url": "/",
+      "icons": [{ "src": "/img/AILogo.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Code Workspace",
+      "short_name": "Workspace",
+      "description": "Code engineering tools",
+      "url": "/workspace.html",
+      "icons": [{ "src": "/img/AILogo.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Prompt Lab",
+      "short_name": "Prompts",
+      "description": "Build and test prompts",
+      "url": "/prompts.html",
+      "icons": [{ "src": "/img/AILogo.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Smart Chat",
+      "short_name": "Chat",
+      "description": "AI developer assistant",
+      "url": "/chat.html",
+      "icons": [{ "src": "/img/AILogo.png", "sizes": "96x96" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/img/main1.png",
+      "sizes": "1280x720",
+      "type": "image/png"
+    }
+  ]
+}

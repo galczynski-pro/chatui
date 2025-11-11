@@ -58,6 +58,35 @@ A modern, pure-black themed web application for intelligent code analysis, refac
 
 ---
 
+## 🖥️ Desktop Installation
+
+**3 Ways to Run on Desktop:**
+
+### ⚡ Option 1: PWA (Recommended - Easiest)
+1. Run: `./start-app.sh` (Linux/Mac) or `start-app.bat` (Windows)
+2. Open http://localhost:8080 in Chrome/Edge
+3. Click **Install** icon (⊕) in address bar
+4. Done! App appears on desktop/Start menu
+
+### 💪 Option 2: Electron Desktop App
+```bash
+npm install
+./start-electron.sh    # Linux/Mac
+start-electron.bat     # Windows
+```
+
+Build installers:
+```bash
+npm run electron:build:win     # Windows .exe
+npm run electron:build:mac     # macOS .dmg
+npm run electron:build:linux   # Linux AppImage
+```
+
+### 📌 Option 3: Desktop Shortcut
+See detailed instructions in [INSTALL_DESKTOP.md](INSTALL_DESKTOP.md)
+
+---
+
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -109,6 +138,19 @@ npm run dev
 ```
 http://localhost:8080
 ```
+
+6. **Install as Desktop App (Optional)**
+
+**PWA (Easiest):**
+- Click install icon in browser address bar
+- App works offline and looks native!
+
+**Or use Electron:**
+```bash
+npm run electron:dev
+```
+
+See [INSTALL_DESKTOP.md](INSTALL_DESKTOP.md) for detailed desktop installation guide.
 
 ---
 

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Code & Prompt Engineer
+Comment=Professional AI-Powered Code and Prompt Engineering IDE
+Exec=/usr/bin/python3 -m http.server 8080 --directory %k
+Icon=%k/img/AILogo.png
+Terminal=false
+Categories=Development;IDE;
+Keywords=code;ai;prompt;engineering;gemini;

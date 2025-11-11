@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Prompt Engineering Lab - Build and optimize AI prompts">
+  <meta name="theme-color" content="#00d9ff">
   <title>Prompt Lab | Code & Prompt Engineer</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/img/AILogo.png">
   <link rel="stylesheet" href="/css/theme.css">
   <link rel="stylesheet" href="/css/fontawesome-free/css/all.min.css">
   <link rel="icon" href="/img/Favicon.png">
@@ -182,6 +186,12 @@ Refactor this {{language}} code to improve readability:
     document.getElementById('copyOutputBtn').addEventListener('click', () => {
       FileHandler.copyToClipboard(promptOutput.textContent);
     });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js');
+      });
+    }
   </script>
 </body>
 </html>
